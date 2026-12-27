@@ -149,19 +149,32 @@ export const remove = <A>(list: A[], target: A): A[] => {
 };
 
 /**
- * removeAt removes an element at the specified index returning a copy
- * of the original array with the element removed.
+ * removeAt returns a copy of the array without the specified index or indices.
+ * Indices refer to the original array. Duplicates and out-of-range indices
+ * are ignored.
  */
-export const removeAt = <A>(list: A[], idx: number): A[] => {
-    if (list.length > idx && idx > -1) {
-        let a = list.slice();
-
-        a.splice(idx, 1);
-
-        return a;
-    } else {
-        return list.slice();
+export const removeAt = <A>(
+    list: A[],
+    idx: number | readonly number[]
+): A[] => {
+    if (typeof idx === 'number') {
+        let copy = list.slice();
+        if (list.length > idx && idx > -1) copy.splice(idx, 1);
+        return copy;
     }
+
+    let indices = new Set(idx);
+    let result: A[] = [];
+
+    for (let i = 0; i < list.length; i++) {
+        if (indices.has(i)) continue;
+
+        // Preserve empty slots just as slice and splice do for a single index.
+        if (i in list) result.push(list[i]);
+        else result.length++;
+    }
+
+    return result;
 };
 
 /**

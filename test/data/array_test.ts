@@ -176,6 +176,37 @@ describe('array', () => {
             assert(removeAt(list, 2)).equate([a, b, 3]);
             assert(list).equate([a, b, c, 3]);
         });
+
+        it('should remove original indices without changing either input', () => {
+            let list = ['a', 'b', 'c', 'd', 'e'];
+            let indices = [3, 0, 3, 2];
+
+            assert(removeAt(list, indices)).equate(['b', 'e']);
+            assert(list).equate(['a', 'b', 'c', 'd', 'e']);
+            assert(indices).equate([3, 0, 3, 2]);
+        });
+
+        it('should return a copy when no indices match', () => {
+            let list = [1, 2, 3];
+
+            for (let indices of [[], [-1, 3]]) {
+                let result = removeAt(list, indices);
+
+                assert(result).equate(list);
+                assert(result).not.equal(list);
+            }
+        });
+
+        it('should preserve holes in sparse arrays', () => {
+            let list = new Array<number>(3);
+            list[2] = 42;
+
+            let result = removeAt(list, [0]);
+
+            assert(result.length).equal(2);
+            assert(0 in result).false();
+            assert(result[1]).equal(42);
+        });
     });
 
     describe('make', () => {
