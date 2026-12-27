@@ -115,8 +115,9 @@ export abstract class Maybe<A>
 
     /**
      * get the value from a Maybe.
+     * The optional name identifies the missing value in a Nothing error.
      */
-    abstract get(): A;
+    abstract get(name?: string): A;
 
     empty(): Maybe<A> {
         return new Nothing<A>();
@@ -171,8 +172,9 @@ export class Nothing<A> extends Maybe<A> {
         return false;
     }
 
-    get(): A {
-        throw new TypeError('Cannot get a value from Nothing!');
+    get(name?: string): A {
+        const label = name ? `'${name}'` : 'a value';
+        throw new TypeError(`Cannot get ${label} from Nothing!`);
     }
 }
 
@@ -228,7 +230,7 @@ export class Just<A> extends Maybe<A> {
         return true;
     }
 
-    get(): A {
+    get(_name?: string): A {
         return this.value;
     }
 }

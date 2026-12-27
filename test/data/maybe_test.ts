@@ -23,6 +23,24 @@ const map = (n: number) => n + 1;
 const value = 12;
 
 describe('maybe', () => {
+    describe('get', () => {
+        it('should name the missing value in the error', () => {
+            assert(() => nothing().get('port')).throw(
+                "Cannot get 'port' from Nothing!"
+            );
+        });
+
+        it('should keep the original error when no name is given', () => {
+            assert(() => nothing().get()).throw(
+                'Cannot get a value from Nothing!'
+            );
+        });
+
+        it('should return the value of a Just regardless of the name', () => {
+            assert(just(0).get('port')).equal(0);
+        });
+    });
+
     describe('Just', () => {
         describe(
             'Monad',
