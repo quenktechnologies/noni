@@ -15,6 +15,7 @@ import {
     rmerge4,
     rmerge5,
     exclude,
+    sample,
     partition,
     group,
     values,
@@ -510,6 +511,39 @@ describe('record', () => {
                 'two'
             );
 
+            assert(result.admin).undefined();
+        });
+    });
+
+    describe('sample', () => {
+        it('should keep only the requested keys without changing the record', () => {
+            let rec = { one: 1, two: 2, three: 3 };
+
+            assert(sample(rec, 'two')).equate({ two: 2 });
+            assert(sample(rec, ['one', 'three'])).equate({ one: 1, three: 3 });
+            assert(rec).equate({ one: 1, two: 2, three: 3 });
+        });
+
+        it('should ignore missing keys and preserve falsy values', () => {
+            let rec = { zero: 0, empty: '', flag: false };
+
+            assert(sample(rec, [])).equate({});
+            assert(sample(rec, ['zero', 'empty', 'flag', 'missing'])).equate(
+                rec
+            );
+        });
+
+        it('should skip inherited, non-enumerable and unsafe keys', () => {
+            let rec = JSON.parse('{"one":1,"__proto__":{"admin":true}}');
+            Object.defineProperty(rec, 'hidden', { value: 2 });
+            let result = sample(rec, [
+                'one',
+                'hidden',
+                'toString',
+                '__proto__'
+            ]);
+
+            assert(keys(result)).equate(['one']);
             assert(result.admin).undefined();
         });
     });

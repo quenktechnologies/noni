@@ -329,6 +329,24 @@ export const exclude = <A, R extends Record<A>>(
 };
 
 /**
+ * sample returns a new Record containing only the specified own enumerable
+ * properties. Missing keys are ignored.
+ */
+export const sample = <A>(
+    rec: Record<A>,
+    properties: Key | Key[]
+): Record<A> => {
+    let selected = new Set(
+        Array.isArray(properties) ? properties : [properties]
+    );
+
+    return keys(rec).reduce<Record<A>>(
+        (p, k) => (selected.has(k) ? set(p, k, rec[k]) : p),
+        {}
+    );
+};
+
+/**
  * partition a Record into two sub-records using a PartitionFunc function.
  *
  * This function produces an array where the first element is a Record
