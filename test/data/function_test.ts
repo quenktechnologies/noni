@@ -8,11 +8,57 @@ import {
     curry3,
     curry4,
     curry5,
-    flip
+    flip,
+    memoize
 } from '../../src/data/function';
 
 describe('function', () => {
     const f = (...xs: number[]) => xs.reduce((s, x) => s * x);
+
+    describe('memoize', () => {
+        it('should cache each input separately for each wrapper', () => {
+            let calls = 0;
+            const double = (n: number) => {
+                calls++;
+                return n * 2;
+            };
+            const cached = memoize(double);
+
+            assert(cached(0)).equal(0);
+            assert(cached(2)).equal(4);
+            assert(cached(0)).equal(0);
+            assert(calls).equal(2);
+            assert(memoize(double)(0)).equal(0);
+            assert(calls).equal(3);
+        });
+
+        it('should cache undefined and compare objects by reference', () => {
+            let calls = 0;
+            const read = memoize((input: { value?: number }) => {
+                calls++;
+                return input.value;
+            });
+            const key = {};
+
+            assert(read(key)).undefined();
+            assert(read(key)).undefined();
+            assert(read({})).undefined();
+            assert(calls).equal(2);
+        });
+
+        it('should retry an input after a thrown error', () => {
+            let calls = 0;
+            const cached = memoize((n: number) => {
+                if (++calls === 1) throw new Error('first call');
+                return n;
+            });
+
+            assert(() => cached(4)).throw();
+            assert(cached(4)).equal(4);
+            assert(cached(4)).equal(4);
+            assert(calls).equal(2);
+        });
+    });
 
     describe('curry', () => {
         it('should work', () => {

@@ -4,6 +4,23 @@
 export type Function<A, B> = (a: A) => B;
 
 /**
+ * memoize a pure unary function. Each wrapper retains its inputs and results
+ * for its lifetime, using Map key equality (objects compare by reference).
+ * A thrown exception leaves the input uncached.
+ */
+export const memoize = <A, B>(f: Function<A, B>): Function<A, B> => {
+    const cache = new Map<A, B>();
+
+    return a => {
+        if (cache.has(a)) return cache.get(a) as B;
+
+        const result = f(a);
+        cache.set(a, result);
+        return result;
+    };
+};
+
+/**
  * compose two functions into one.
  */
 export const compose =
