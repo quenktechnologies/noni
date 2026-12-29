@@ -185,15 +185,46 @@ export const combine = <A>(list: A[][]): A[] =>
     list.reduce((p, c) => p.concat(c), []);
 
 /**
- * flatten a list of items that may be multi-dimensional.
- *
- * This function may not be stack safe.
+ * flatten traverses nested arrays in order without using the call stack.
+ * Throws a RangeError for circular arrays.
  */
-export const flatten = <A>(list: A[]): A[] =>
-    list.reduce(
-        (p: A[], c) => p.concat(Array.isArray(c) ? flatten(<A[]>c) : c),
-        <A[]>[]
-    );
+export const flatten = <A>(list: A[]): A[] => {
+    let result: A[] = [];
+    const stack = [{ list, index: 0, length: list.length }];
+    const active = new Set([list]);
+
+    while (stack.length) {
+        const frame = stack[stack.length - 1];
+        if (frame.index >= frame.length) {
+            active.delete(frame.list);
+            stack.pop();
+            continue;
+        }
+
+        const index = frame.index++;
+        if (!(index in frame.list)) continue;
+
+        const item = frame.list[index];
+        if (Array.isArray(item)) {
+            if (active.has(item))
+                throw new RangeError('Cannot flatten a circular array');
+
+            active.add(item);
+            stack.push({ list: item, index: 0, length: item.length });
+        } else if (
+            item !== null &&
+            (typeof item === 'object' || typeof item === 'function') &&
+            Symbol.isConcatSpreadable in item
+        ) {
+            // Preserve concat's one-level expansion of opt-in array-like objects.
+            result = result.concat(item);
+        } else {
+            result.push(item);
+        }
+    }
+
+    return result;
+};
 
 /**
  * compact removes any occurences of null or undefined in the list.
