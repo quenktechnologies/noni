@@ -220,6 +220,39 @@ describe('array', () => {
         it('should work on a diverse array', () => {
             assert(flatten([1, [[2]], [3]])).equate([1, 2, 3]);
         });
+
+        it('should preserve order across deeply nested arrays', () => {
+            let nested: unknown[] = [2];
+            for (let i = 0; i < 20000; i++) nested = [nested];
+
+            assert(flatten([1, nested, 3])).equate([1, 2, 3]);
+        });
+
+        it('should skip holes but keep explicit undefined values', () => {
+            let sparse = new Array(3);
+            sparse[1] = undefined;
+
+            assert(flatten([1, sparse, [], 2])).equate([1, undefined, 2]);
+        });
+
+        it('should visit a shared array each time it occurs', () => {
+            let shared = [1, 2];
+            assert(flatten([shared, shared])).equate([1, 2, 1, 2]);
+        });
+
+        it('should spread concat-compatible objects only once', () => {
+            let item = { 0: [2], length: 1, [Symbol.isConcatSpreadable]: true };
+            assert(flatten([1, item, 3])).equate([1, [2], 3]);
+        });
+
+        it('should reject circular arrays', () => {
+            let circular: unknown[] = [];
+            circular.push([circular]);
+
+            assert(() => flatten(circular)).throw(
+                'Cannot flatten a circular array'
+            );
+        });
     });
 
     describe('concat', () => {
