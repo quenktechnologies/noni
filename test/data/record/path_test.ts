@@ -2,6 +2,7 @@ import { assert } from '@quenk/test/lib/assert';
 import { Nothing } from '../../../src/data/maybe';
 import {
     tokenize,
+    exists,
     get,
     getDefault,
     getString,
@@ -197,6 +198,44 @@ describe('path', () => {
                 'do.do[with nested',
                 'value]'
             ]);
+        });
+    });
+
+    describe('exists', () => {
+        it('should use the same path syntax as get', () => {
+            let user = { names: [{ 'first.name': 'Joe' }] };
+
+            assert(exists('names[0].first\\.name', user)).true();
+            assert(exists('names.0[first.name]', user)).true();
+            assert(exists('names[1].first\\.name', user)).false();
+        });
+
+        it('should distinguish missing properties from empty values', () => {
+            for (let value of [null, undefined, false, 0, ''])
+                assert(exists('item.value', { item: { value } })).true();
+
+            assert(exists('item.value', { item: {} })).false();
+            assert(exists('item.value', { item: null })).false();
+            assert(exists('item', <any>undefined)).false();
+            assert(exists('', {})).false();
+        });
+
+        it('should only follow own keys allowed by hasKey', () => {
+            let item = Object.create({ inherited: { value: 1 } });
+
+            assert(exists('item.inherited', { item })).false();
+            assert(exists('item.inherited.value', { item })).false();
+            assert(exists('__proto__', { ['__proto__']: 1 })).false();
+        });
+
+        it('should not read the final property', () => {
+            let item = {
+                get value() {
+                    throw new Error('unexpected read');
+                }
+            };
+
+            assert(exists('item.value', { item })).true();
         });
     });
 
