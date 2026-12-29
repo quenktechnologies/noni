@@ -14,7 +14,15 @@
  */
 /** imports **/
 import { Maybe, fromNullable } from '../maybe';
-import { Record, clone, reduce, merge, set as setKey, isRecord } from './';
+import {
+    Record,
+    clone,
+    reduce,
+    merge,
+    set as setKey,
+    isRecord,
+    hasKey
+} from './';
 
 const TOKEN_DOT = '.';
 const TOKEN_BRACKET_LEFT = '[';
@@ -140,6 +148,27 @@ export const tokenize = (str: Path): Token[] => {
     if (buf.length > 0) tokens.push(buf);
 
     return tokens;
+};
+
+/**
+ * exists checks whether each key in a non-empty path is an own property
+ * allowed by hasKey. The final property is never read, so null and undefined
+ * values still count as present.
+ */
+export const exists = <A>(path: Path, src: Record<A>): boolean => {
+    let tokens = tokenize(path);
+    let current: Record<any> = src;
+
+    for (let i = 0; i < tokens.length; i++) {
+        let key = tokens[i];
+
+        if (current == null || !hasKey(current, key)) return false;
+        if (i === tokens.length - 1) return true;
+
+        current = current[key];
+    }
+
+    return false;
 };
 
 /**
